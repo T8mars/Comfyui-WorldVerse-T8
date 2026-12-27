@@ -1,0 +1,11 @@
+{
+  "format": "worldverse.clip/1",
+  "count": 32,
+  "expected": 32,
+  "size": [
+    416,
+    240
+  ],
+  "status": "complete",
+  "guidance": false
+}

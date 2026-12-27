@@ -1,0 +1,22 @@
+[project]
+name = "worldverse-t8"
+version = "1.1.0"
+description = "WorldVerse-AR camera choreography, local autoregressive video generation, comparison and clip exports."
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+readme = "README.md"
+authors = [{ name = "T8star" }]
+dependencies = [
+  "omegaconf>=2.3,<3", "ftfy>=6.2", "sentencepiece>=0.2", "protobuf>=4",
+  "einops>=0.8", "psutil>=6", "Pillow>=10.1", "av>=14.0"
+]
+
+[project.urls]
+Repository = "https://github.com/T8mars/Comfyui-WorldVerse-T8"
+Documentation = "https://github.com/T8mars/Comfyui-WorldVerse-T8/blob/main/README.en.md"
+"Bug Tracker" = "https://github.com/T8mars/Comfyui-WorldVerse-T8/issues"
+
+[tool.comfy]
+PublisherId = "t8star"
+DisplayName = "WorldVerse-AR T8"
+Icon = "https://raw.githubusercontent.com/T8mars/Comfyui-WorldVerse-T8/main/icon.png"

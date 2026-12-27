@@ -1,0 +1,55 @@
+{
+  "format": "worldverse.shot/1",
+  "version": "1.0.0",
+  "source_revision": "9cad57fe7b50224dd3bb84f38dc39879d438449b",
+  "expected_model": "706672f6e8392e015944ab6d7c3cac0cd4b240dc",
+  "scene_id": "82e41f63abd46f971ed9e8c75d331ff4ff111895e113ef71a10b9c37d31e569e",
+  "trajectory": "b3b65ae801b429e46c4b600c5739608804ff336cecd218dd9e96f593d2e91c45",
+  "title": "工作台 · 弧绕",
+  "seed": 42,
+  "prompt": "A mid-century artist's studio in warm sunlight, a vintage brass and black film camera, a ceramic cup, leafy plants, an ochre reading lamp and a framed print. Wooden table, green wall and a bookshelf. The room is still.",
+  "size": [
+    416,
+    240
+  ],
+  "fps": 8.0,
+  "frames": 32,
+  "input_images": 1,
+  "conditioning": "rgbd",
+  "depth_source": "Depth-Anything-V2-Small-hf@5426e4f0f36572d16453bbda7a8389317b1bef99",
+  "depth_params": [
+    3.0,
+    0.9,
+    false
+  ],
+  "guidance": 1.0,
+  "compare": false,
+  "options": {
+    "profile": "auto",
+    "precision": "auto",
+    "kv": "auto",
+    "backend": "auto",
+    "decoder": "auto",
+    "vram_limit": 0,
+    "group": 1,
+    "prefetch": true,
+    "cache": true,
+    "fused": false,
+    "disk_cache": false
+  },
+  "checkpoints": true,
+  "sampling": {
+    "steps": 4,
+    "cfg_scale": 1,
+    "shift": 5,
+    "chunk_size": 8
+  },
+  "camera_metrics": {
+    "distance": 0.2565631485150863,
+    "peak_speed": 0.012410028051240477,
+    "peak_turn": 0.33860421329753104,
+    "loop_gap": 0.25640387043080054,
+    "loop_degrees": 7.000004933521273,
+    "warnings": []
+  }
+}

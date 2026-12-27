@@ -1,0 +1,18 @@
+{
+  "width": 1280,
+  "height": 720,
+  "units": "arbitrary",
+  "divisor": 1.0,
+  "prompt": "A mid-century artist's studio in warm sunlight, a vintage brass and black film camera, a ceramic cup, leafy plants, an ochre reading lamp and a framed print. Wooden table, green wall and a bookshelf. The room is still.",
+  "first_frame": "reference/0000.png",
+  "t8_camera_hash": "0e58be28c6ffe3e25e8284d8914c4a7a2d239594c353835f5fa58f055247ec22",
+  "t8_name": "向右横移",
+  "t8_depth": "t8_depth.npy",
+  "t8_depth_source": "Depth-Anything-V2-Small-hf@5426e4f0f36572d16453bbda7a8389317b1bef99",
+  "t8_depth_params": [
+    3.0,
+    0.9,
+    false
+  ],
+  "t8_depth_hash": "ca626faf6808cefa40a1cf88405cf5f4ec004f836b8f980edfc08d5519024aea"
+}

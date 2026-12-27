@@ -1,0 +1,8 @@
+# 复制下面的配置到 ComfyUI/extra_model_paths.yaml，按本机位置修改。
+# worldverse 指向 WorldVerse-AR、可选 LightVAE 和 Depth-Anything-V2-Small-hf 的共同父目录。
+t8_worldverse:
+  worldverse: D:/AI/models
+
+# 使用 GGUF Q4_K 时，可取消下两行的注释。若有多套，在节点中明确选择模型目录。
+# t8_worldverse_q4:
+#   worldverse: D:/AI/models/WorldVerse-AR-GGUF-Q4_K

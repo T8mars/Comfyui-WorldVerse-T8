@@ -1,0 +1,678 @@
+{
+  "id": "7a0e1ded-7892-5349-b499-f7a4bc5858dc",
+  "revision": 0,
+  "last_node_id": 11,
+  "last_link_id": 11,
+  "nodes": [
+    {
+      "id": 11,
+      "type": "Note",
+      "pos": [
+        0,
+        -217
+      ],
+      "size": [
+        845,
+        143
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "选择一张场景图。单图深度节点默认使用本地 Depth-Anything-V2-Small-hf，也可给它接一张白近黑远的深度图。\n末帧橙色区域需要模型补全。若缺口太大，请减小位移或增加场景中距。可先禁用生成和导出，仅看预演。"
+      ],
+      "title": "WorldVerse   /   06     用深度引导横移",
+      "color": "#23433F",
+      "bgcolor": "#1C302E"
+    },
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        315,
+        324
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "01   选择参考图"
+    },
+    {
+      "id": 2,
+      "type": "T8WVImageScene",
+      "pos": [
+        0,
+        400
+      ],
+      "size": [
+        315,
+        215
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVImageScene",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        65,
+        "",
+        -1
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "02   视场角与场景描述"
+    },
+    {
+      "id": 3,
+      "type": "T8WVModel",
+      "pos": [
+        0,
+        681
+      ],
+      "size": [
+        315,
+        390
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "WV_MODEL",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVModel",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        "auto",
+        "auto",
+        "auto",
+        "auto",
+        0,
+        "auto",
+        "auto",
+        "1",
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "color": "#4B3C2C",
+      "bgcolor": "#342C23",
+      "title": "模型与显存策略"
+    },
+    {
+      "id": 4,
+      "type": "T8WVDepth",
+      "pos": [
+        415,
+        0
+      ],
+      "size": [
+        336,
+        210
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 2
+        },
+        {
+          "name": "depth_map",
+          "type": "IMAGE",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "links": [
+            3,
+            4,
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "relative_depth",
+          "type": "IMAGE",
+          "links": [
+            11
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVDepth",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        3.0,
+        0.9,
+        false
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "03   从首图建立视差"
+    },
+    {
+      "id": 5,
+      "type": "T8WVPath",
+      "pos": [
+        415,
+        283
+      ],
+      "size": [
+        336,
+        523
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "links": [
+            5,
+            8
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "diagram",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "metrics",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVPath",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        "truck_right",
+        32,
+        0.25,
+        9.0,
+        "smooth",
+        1.0,
+        0.5,
+        0.5,
+        1.0,
+        "[{\"t\": 0.0}, {\"t\": 0.55, \"x\": 0.11, \"up\": 0.025, \"z\": 0.05, \"yaw\": -5}, {\"t\": 1.0, \"x\": 0.15, \"z\": 0.11, \"yaw\": -7}]",
+        0,
+        0,
+        0
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "04   侧移 0.25"
+    },
+    {
+      "id": 6,
+      "type": "T8WVCoverage",
+      "pos": [
+        844,
+        0
+      ],
+      "size": [
+        336,
+        186
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 4
+        },
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rendering",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "heatmap",
+          "type": "IMAGE",
+          "links": [
+            10
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "opacity",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 2
+        },
+        {
+          "name": "coverage",
+          "type": "FLOAT",
+          "links": [],
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVCoverage",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        31,
+        false
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "05   检查末帧"
+    },
+    {
+      "id": 7,
+      "type": "T8WVRender",
+      "pos": [
+        844,
+        283
+      ],
+      "size": [
+        336,
+        556
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "WV_MODEL",
+          "link": 6
+        },
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 7
+        },
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "link": 8
+        },
+        {
+          "name": "continue_from",
+          "type": "WV_CLIP",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "links": [
+            9
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "contact_sheet",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "run_info",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVRender",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        "深度引导横移",
+        416,
+        240,
+        42,
+        "",
+        1.0,
+        true,
+        true,
+        0,
+        ""
+      ],
+      "color": "#4B3C2C",
+      "bgcolor": "#342C23",
+      "title": "06   AR 填补并生成"
+    },
+    {
+      "id": 8,
+      "type": "T8WVExport",
+      "pos": [
+        1285,
+        425
+      ],
+      "size": [
+        470,
+        555
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "file",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVExport",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        8,
+        0,
+        0,
+        1,
+        false
+      ],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "07   成片"
+    },
+    {
+      "id": 9,
+      "type": "PreviewImage",
+      "pos": [
+        1285,
+        0
+      ],
+      "size": [
+        465,
+        332
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "橙色   ·   缺少覆盖"
+    },
+    {
+      "id": 10,
+      "type": "PreviewImage",
+      "pos": [
+        415,
+        866
+      ],
+      "size": [
+        336,
+        203
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "估计深度   ·   白近黑远"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "WV_SCENE"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "WV_SCENE"
+    ],
+    [
+      4,
+      4,
+      0,
+      6,
+      0,
+      "WV_SCENE"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      1,
+      "WV_PATH"
+    ],
+    [
+      6,
+      3,
+      0,
+      7,
+      0,
+      "WV_MODEL"
+    ],
+    [
+      7,
+      4,
+      0,
+      7,
+      1,
+      "WV_SCENE"
+    ],
+    [
+      8,
+      5,
+      0,
+      7,
+      2,
+      "WV_PATH"
+    ],
+    [
+      9,
+      7,
+      0,
+      8,
+      0,
+      "WV_CLIP"
+    ],
+    [
+      10,
+      6,
+      1,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      4,
+      1,
+      10,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        261,
+        399
+      ]
+    }
+  },
+  "version": 0.4
+}

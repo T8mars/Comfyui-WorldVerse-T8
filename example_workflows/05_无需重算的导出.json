@@ -1,0 +1,322 @@
+{
+  "id": "c00520ae-c219-524c-8c94-68526ac58b0f",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 6,
+      "type": "Note",
+      "pos": [
+        0,
+        -217
+      ],
+      "size": [
+        845,
+        143
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "填写 output/WorldVerse 下的片段目录名。此工作流完全跳过模型。普通 16 fps 将时长减半。\n第三个输出用 CPU 在 8 fps 基础上做三倍补帧，得到相同时长的 24 fps 视频。遮挡变形时回到原始帧。"
+      ],
+      "title": "WorldVerse   /   05     重剪已生成的片段",
+      "color": "#23433F",
+      "bgcolor": "#1C302E"
+    },
+    {
+      "id": 1,
+      "type": "T8WVLoadClip",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        337,
+        172
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "links": [
+            1,
+            2,
+            4
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "contact_sheet",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "run_info",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVLoadClip",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        "请填写生成结果文件夹名"
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "历史片段"
+    },
+    {
+      "id": 2,
+      "type": "T8WVExport",
+      "pos": [
+        439,
+        0
+      ],
+      "size": [
+        408,
+        492
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "file",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVExport",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        8.0,
+        0,
+        0,
+        1,
+        false
+      ],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "原速   8 fps"
+    },
+    {
+      "id": 3,
+      "type": "T8WVExport",
+      "pos": [
+        948,
+        0
+      ],
+      "size": [
+        408,
+        492
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "file",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVExport",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        16.0,
+        0,
+        0,
+        1,
+        false
+      ],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "加速   16 fps"
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [
+        0,
+        292
+      ],
+      "size": [
+        337,
+        259
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "三帧对比"
+    },
+    {
+      "id": 5,
+      "type": "T8WVSmooth",
+      "pos": [
+        1456,
+        0
+      ],
+      "size": [
+        408,
+        541
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "file",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVSmooth",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.1.0"
+      },
+      "widgets_values": [
+        8.0,
+        "3",
+        1.0,
+        0,
+        0,
+        1
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "运动补帧   8 → 24 fps"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "WV_CLIP"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "WV_CLIP"
+    ],
+    [
+      3,
+      1,
+      1,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      1,
+      0,
+      5,
+      0,
+      "WV_CLIP"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.751,
+      "offset": [
+        117,
+        378
+      ]
+    }
+  },
+  "version": 0.4
+}

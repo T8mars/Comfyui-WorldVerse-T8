@@ -1,0 +1,18 @@
+WorldVerse Studio and ComfyUI-WorldVerse-AR-T8
+Copyright 2026 T8. Distributed under the Apache License 2.0.
+
+WorldVerse
+Copyright (c) 2026 CASIA and Tencent.
+Upstream https://github.com/YuxueYang1204/WorldVerse
+Revision 9cad57fe7b50224dd3bb84f38dc39879d438449b
+See the accompanying worldverse/LICENSE and worldverse/NOTICE.
+
+The T8 build modifies the upstream model/device initialization, safe file
+loading and local tokenizer, attention dispatch, VAE placement, AR history,
+control-hint streaming, window prefill, per-task caching, online rendering
+and inference callbacks. Each changed upstream file is marked.
+
+The Windows runtime and third-party dependencies are distributed separately
+under their respective licenses. Model artifacts retain their upstream
+terms. The native packaged inference code makes no runtime calls to any
+other application. This is an independent community adaptation.

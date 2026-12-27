@@ -1,0 +1,11 @@
+# ComfyUI supplies PyTorch, torchvision, numpy, transformers and safetensors.
+# Requires a compatible CUDA torch >= 2.8. Never replace a host's torch here.
+# Optional video motion solving uses an existing OpenCV 4.8+ (one cv2 provider only).
+omegaconf>=2.3,<3
+ftfy>=6.2
+sentencepiece>=0.2
+protobuf>=4
+einops>=0.8
+psutil>=6
+Pillow>=10.1
+av>=14.0

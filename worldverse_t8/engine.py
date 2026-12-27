@@ -222,6 +222,8 @@ class Renderer:
         )
         self.last_sample = 0
         self.low_ram_samples = 0
+        self.low_gpu_samples = 0
+        self.pressure_reclaimed = False
         self.window_start = self.started
         self.gpu_times = []
 
@@ -234,6 +236,7 @@ class Renderer:
         info = {
             "allocated_mib": round(torch.cuda.memory_allocated(self.device) / 2**20),
             "reserved_mib": round(torch.cuda.memory_reserved(self.device) / 2**20),
+            "device_free_mib": free // 2**20,
             "device_used_mib": round((total - free) / 2**20),
             "process_rss_mib": round(mem.rss / 2**20),
             "host_available_mib": round(psutil.virtual_memory().available / 2**20),
@@ -254,8 +257,9 @@ class Renderer:
             self.report["stage_peaks_mib"].setdefault(self.phase, {}),
         ):
             for key, value in info.items():
-                if key == "host_available_mib":
-                    series["least_free_ram"] = min(series.get("least_free_ram", value), value)
+                if key in ("host_available_mib", "device_free_mib"):
+                    name = "least_free_ram" if key == "host_available_mib" else "least_free_vram"
+                    series[name] = min(series.get(name, value), value)
                 else:
                     name = key.removesuffix("_mib")
                     series[name] = max(series.get(name, 0), value)
@@ -265,12 +269,13 @@ class Renderer:
     def sample(self):
         if time.perf_counter() - self.last_sample <= 0.7:
             return
-        available = self.stats()["host_available_mib"]
+        info = self.stats()
+        available = info["host_available_mib"]
         # The planner cannot predict other programs opening during a long shot.
         # Stop before repeated page faults consume the Windows desktop. Only
         # check at safe layer boundaries, never interrupt final frame export.
         if self.phase not in ("weights", "prefill", "denoising"):
-            self.low_ram_samples = 0
+            self.low_ram_samples = self.low_gpu_samples = 0
             return
         floor = min(4096, max(2048, round(psutil.virtual_memory().total / (16 * 2**20))))
         self.low_ram_samples = self.low_ram_samples + 1 if available < floor else 0
@@ -280,6 +285,29 @@ class Renderer:
             raise RuntimeError(
                 f"系统主存保护已停止当前镜头，可用内存仅 {available} MiB。"
                 "已有画帧和断点将保留。请关闭占用内存的程序，或缩小画幅后再试。"
+            )
+
+        if os.name == "nt":
+            self._guard_vram(info)
+
+    def _guard_vram(self, info):
+        # WDDM may page VRAM into system RAM long before a CUDA OOM is raised.
+        # Try returning unused PyTorch segments once per low-memory episode.
+        free = info["device_free_mib"]
+        if free < 768 and not self.pressure_reclaimed and info["reserved_mib"] - info["allocated_mib"] >= 256:
+            self.pressure_reclaimed = True
+            with torch.cuda.device(self.device):
+                torch.cuda.empty_cache()
+            free = self.stats()["device_free_mib"]
+        if free >= 1024:
+            self.pressure_reclaimed = False
+        self.low_gpu_samples = self.low_gpu_samples + 1 if free < 768 else 0
+        if self.low_gpu_samples >= 2 or free < 384:
+            self.report["device_memory_stop_mib"] = free
+            self.emit("memory_stop", "显存余量不足，正在停止本镜头并释放模型")
+            raise RuntimeError(
+                f"显存保护已停止当前镜头，可用显存仅 {free} MiB。"
+                "已写入的画帧和断点将保留。请调低显存预算或等其他 GPU 任务结束后再试。"
             )
 
     def mark(self):

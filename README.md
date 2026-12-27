@@ -10,7 +10,7 @@
 
 | | 安装 | 开始创作 |
 |---|---|---|
-| **ComfyUI** | 在 Manager 搜索 `worldverse-t8`（发布者 `t8star`），或用下方手动安装 | 22 个原生 V3 节点，搜索 `WV ·`。先试 [00 相机预演](example_workflows) 或 11 工作台剪辑，无需模型 |
+| **ComfyUI** | 在 Manager 搜索 `worldverse-t8`（发布者 `t8star`），选 1.1.1 或更新版本。未列出时可手动安装 | 22 个原生 V3 节点，搜索 `WV ·`。先试 [00 相机预演](example_workflows) 或 11 工作台剪辑，无需模型 |
 | **Windows Studio** | 下载 Release 的 `Windows-App.zip`，解压到可写目录。已有旧版运行环境可直接沿用 | 双击 `启动工作室.cmd`，从「模型与输出」选择模型目录。右上角「更新」可设置自动更新和回退 |
 
 两个程序各自推理，可以共用同一份模型。GitHub 发布包均不含模型和 Python 运行环境。全新安装 Studio 需先安装 64 位 Python 3.12，再运行 `Setup.cmd`，它会在本地 `.venv` 安装依赖。

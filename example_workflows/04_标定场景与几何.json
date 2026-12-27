@@ -78,7 +78,7 @@
       "properties": {
         "Node name for S&R": "T8WVReadScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "worldverse/scene",
@@ -124,7 +124,7 @@
       "properties": {
         "Node name for S&R": "T8WVTrimPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         16,
@@ -169,7 +169,7 @@
       "properties": {
         "Node name for S&R": "T8WVModel",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "auto",
@@ -253,7 +253,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "几何引导",
@@ -328,7 +328,7 @@
       "properties": {
         "Node name for S&R": "T8WVCoverage",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         0,
@@ -413,7 +413,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         8,

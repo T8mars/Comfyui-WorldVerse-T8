@@ -10,7 +10,7 @@ Plan a camera move from a still image. Preview a push, truck or orbit, compare t
 
 | | Install | Start creating |
 |---|---|---|
-| **ComfyUI** | Search Manager for `worldverse-t8` by `t8star` or install manually below | Search for `WV ·` to find 22 native V3 nodes. Try [workflow 00](example_workflows) for camera planning or 11 for editing. Both work without weights |
+| **ComfyUI** | Search Manager for `worldverse-t8` by `t8star` and select 1.1.1 or later. If unavailable, install manually below | Search for `WV ·` to find 22 native V3 nodes. Try [workflow 00](example_workflows) for camera planning or 11 for editing. Both work without weights |
 | **Windows Studio** | Extract the `Windows-App.zip` release asset to a writable folder. Existing portable installations can reuse their runtime | Run `启动工作室.cmd`. Choose the model folder under **模型与输出**. Open **更新** for automatic updates and rollback |
 
 Each application runs independently. Both can use the same local model directory. GitHub releases omit weights and the Python runtime. For a fresh Studio setup, install 64-bit Python 3.12 and run `Setup.cmd` to install dependencies into a local `.venv`. Studio and the included workflow annotations use Chinese labels.

@@ -70,7 +70,7 @@
       "properties": {
         "Node name for S&R": "T8WVLoadClip",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "替换为镜头A目录名"
@@ -121,7 +121,7 @@
       "properties": {
         "Node name for S&R": "T8WVLoadClip",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "替换为镜头B目录名"
@@ -179,7 +179,7 @@
       "properties": {
         "Node name for S&R": "T8WVEdit",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         0,

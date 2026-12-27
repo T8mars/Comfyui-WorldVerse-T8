@@ -23,6 +23,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Keep UTF-8 workflow and guide filenames in the Registry ZIP
+        shell: bash
+        run: |
+          git config --local core.quotepath false
+          python3 - <<'PY'
+          from pathlib import Path
+          from subprocess import check_output
+          names = check_output(["git", "ls-files"], encoding="utf-8").splitlines()
+          assert all(Path(name).is_file() for name in names)
+          assert len([name for name in names if name.startswith("example_workflows/") and name.endswith(".json")]) == 17
+          assert {"创作指南.md", "实测报告.md"} <= set(names)
+          PY
       - name: Publish worldverse-t8
         uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9
         with:

@@ -82,7 +82,7 @@
       "properties": {
         "Node name for S&R": "T8WVPractice",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "工作台 · 弧绕"
@@ -143,7 +143,7 @@
       "properties": {
         "Node name for S&R": "T8WVLoop",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "pingpong",
@@ -195,7 +195,7 @@
       "properties": {
         "Node name for S&R": "T8WVSmooth",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         8.0,

@@ -104,7 +104,7 @@
       "properties": {
         "Node name for S&R": "T8WVImageScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         65,
@@ -215,7 +215,7 @@
       "properties": {
         "Node name for S&R": "T8WVSolveMotion",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         0,
@@ -278,7 +278,7 @@
       "properties": {
         "Node name for S&R": "T8WVDepth",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         3.0,
@@ -336,7 +336,7 @@
       "properties": {
         "Node name for S&R": "T8WVTransfer",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         1.0,
@@ -380,7 +380,7 @@
       "properties": {
         "Node name for S&R": "T8WVModel",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "auto",
@@ -466,7 +466,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         "参考运镜成片",
@@ -522,7 +522,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.0"
+        "ver": "1.1.1"
       },
       "widgets_values": [
         8,

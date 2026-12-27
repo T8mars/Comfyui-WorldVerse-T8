@@ -1,0 +1,23 @@
+# Embedded Windows CPython 3.12 x64. Torch and torchvision come from the cu128 index.
+filelock>=3.16
+typing-extensions>=4.12
+sympy>=1.13.3
+networkx>=3.3,<4
+Jinja2>=3.1
+fsspec>=2025.3
+setuptools<81
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pillow>=11.3,<13
+safetensors>=0.5,<1
+omegaconf==2.3.0
+transformers==4.57.6
+tokenizers>=0.22.2,<0.23
+sentencepiece>=0.2.1
+ftfy>=6.3
+einops>=0.8
+protobuf>=5,<7
+tqdm>=4.67
+av>=17.1.0,<19
+psutil>=6.1
+PySide6-Essentials>=6.9.3,<6.12

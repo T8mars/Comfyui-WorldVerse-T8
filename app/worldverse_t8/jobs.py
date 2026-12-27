@@ -7,7 +7,7 @@ from pathlib import Path
 import threading
 import time
 
-from . import __version__, ENGINE_REVISION, MODEL_REVISION
+from . import __version__, ENGINE_REVISION, MODEL_REVISION, INFERENCE_REVISION
 from .camera import CameraPath, size_ok
 from .common import Cancelled, identity, new_dir, read_json, write_json, safe_child
 from .media import Clip, FrameSink
@@ -111,7 +111,7 @@ class Shot:
 
     def signature(self, model_info, plan, end):
         return identity(
-            __version__,
+            INFERENCE_REVISION,
             model_info.fingerprint,
             self.scene.fingerprint,
             self.path.prefix(end).fingerprint,

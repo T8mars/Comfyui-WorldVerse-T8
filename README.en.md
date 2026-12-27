@@ -15,7 +15,7 @@ Plan and compare camera moves from a reference image, reshoot part of a take, an
 
 ## Updates
 
-Studio checks GitHub stable releases in the background, verifies the application ZIP using SHA-256 and activates it on the next launch. If startup fails, the following launch restores the working version. Use **更新** to disable automatic checks, download manually or roll back. Updates leave the runtime, models, preferences, projects and output intact.
+Studio checks GitHub stable releases in the background, verifies the application ZIP using SHA-256 and activates it on the next launch. If startup fails, the following launch restores the working version. Use **更新** to disable automatic checks, download manually or roll back. Updates leave the runtime, models, preferences, projects and output intact. Version 1.1.1 retains compatibility with 1.1.0 checkpoints and cached input encodings.
 
 ### T8star
 

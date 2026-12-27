@@ -435,7 +435,7 @@ class Renderer:
             self.report["plan"] = self.plan.as_dict()
         if self.shot.options.cache and self.shot.options.condition_files:
             from .condition_files import ConditionFiles
-            from . import __version__
+            from . import INFERENCE_REVISION
             from importlib.metadata import PackageNotFoundError, version
 
             try:
@@ -445,7 +445,7 @@ class Renderer:
             self.condition_files = ConditionFiles(
                 self.root.parent, self.shot.size, len(self.shot.scene.images) - 1,
                 self.shot.scene.kind == "camera_only",
-                (__version__, self.report["gpu"], self.report["cuda"], *deps),
+                (INFERENCE_REVISION, self.report["gpu"], self.report["cuda"], *deps),
             )
         self.budget = PrefixBudget(self.plan, history_kernel)
         self.emit("plan", self.plan.label(), 0.01, plan=self.plan.as_dict())

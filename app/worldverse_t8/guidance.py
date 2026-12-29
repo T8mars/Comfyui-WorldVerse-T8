@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
-import os, shutil
+import shutil
 
 import numpy as np
 from PIL import Image
 
+from .common import commit_file
 from .preview import coverage_image
 from .camera import crop_transform
 
@@ -93,7 +94,7 @@ def make_mask(scene, path, destination, provider, *, check=lambda: None):
             arr.flush()
         finally:
             del arr
-        os.replace(tmp, out)
+        commit_file(tmp, out)
     finally:
         tmp.unlink(missing_ok=True)
     return replace(scene, mask=out, original_path=path)

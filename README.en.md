@@ -12,10 +12,13 @@ Plan and compare camera moves from a reference image, reshoot part of a take, an
 2. Upgrading a v1.0 portable installation? Close Studio, back up `app`, then copy the new `app` and launcher scripts into the existing folder. Keep `runtime`, `models`, `settings`, `projects` and `outputs`.
 3. Run `启动工作室.cmd`. Select the complete `WorldVerse-AR-GGUF-Q4_K` folder under **模型与输出**. Generation requires an NVIDIA CUDA GPU with BF16 support. Studio uses a Chinese interface.
 4. Try 416 × 240, 32 frames at 8 fps. Use **运镜快看** for eight model views plus interpolated in-between frames and **全帧加速** for full-frame inference. Two included practice shots are available under **导入** without a model.
+5. Select **镜头库 → 同路线多种子连拍** to queue 2–8 consecutive seeds for one camera move. Compatible takes can reuse the loaded weights. Use **队列 → 停止并释放显存** to cancel the current job, pause the queue and release Studio’s model memory.
+
+With Q4_K on an RTX 5090 Laptop and a 7 GiB budget, a 416 × 240 shot with 32 native frames took 86.69 seconds. Additional seeds took about 31 seconds each. Speed varies with hardware and system load.
 
 ## Updates
 
-Studio checks GitHub stable releases in the background, verifies the application ZIP using SHA-256 and activates it on the next launch. If startup fails, the following launch restores the working version. Use **更新** to disable automatic checks, download manually or roll back. Updates leave the runtime, models, preferences, projects and output intact. Version 1.1.1 retains compatibility with 1.1.0 checkpoints and cached input encodings.
+Studio checks GitHub stable releases in the background, verifies the application ZIP using SHA-256 and activates it on the next launch. If startup fails, the following launch restores the working version. Use **更新** to disable automatic checks, download manually or roll back. Updates leave the runtime, models, preferences, projects and output intact. Version 1.2 can read checkpoints and cached inputs from 1.1.x.
 
 ### T8star
 

@@ -37,6 +37,7 @@ class Work:
         self.clip = None
         self.pair = {"A": None, "B": None}
         self.pending_close = False
+        self.pending_release = False
         self.loading_history = False
         self.last_progress = ""
         self.scan_history()
@@ -98,9 +99,11 @@ class Work:
             self.operation_failed(str(exc), traceback.format_exc(), False)
 
     def operation_failed(self, msg, details, cancelled):
-        self.errors.append(details)
-        self.errors = self.errors[-16:]
-        self.notice(("已取消  ·  " if cancelled else "处理失败  ·  ") + msg[:480])
+        if not cancelled:
+            self.errors.append(details)
+            self.errors = self.errors[-16:]
+        self.progress.setValue(0)
+        self.notice(msg[:480] if cancelled else "处理失败  ·  " + msg[:480])
         job = self.active_job
         if job:
             job.status = "取消" if cancelled else "失败"
@@ -108,6 +111,18 @@ class Work:
             self.update_list()
             self.scan_history()
             self.tab(1)
+            if self.live_view:
+                self.live_view = False
+                clip = self.history_data.get(str(job.directory))
+                if clip and not self.pending_close:
+                    self.show_clip(clip)
+                    self.seek.setValue(clip.count - 1)
+                    label = "已取消" if cancelled else "生成中断"
+                    self.visual_hint.setText(
+                        f"{label}  ·  已保留 {clip.count} / {len(job.shot.path)} 帧  ·  {job.shot.title}"
+                    )
+                elif not self.pending_close:
+                    self.refresh_view()
         if not self.pending_close and not cancelled:
             popup = QMessageBox(self)
             popup.setWindowTitle("WorldVerse Studio")
@@ -126,7 +141,12 @@ class Work:
         self.done_callback = None
         self.cancel_button.setEnabled(False)
         self.live_view = False
-        if (
+        if self.pending_release:
+            self.pending_release = False
+            self.pause_queue.setEnabled(True)
+            self.stop_queue.setEnabled(True)
+            self.release_session()
+        elif (
             self.pending_close
             or self.pause_queue.isChecked()
             or not any(j.status == "等待" for j in self.order)
@@ -143,6 +163,19 @@ class Work:
             self.worker.interrupted.set()
             self.cancel_button.setEnabled(False)
             self.notice("正在安全取消，当前算子结束后停止")
+
+    @guarded
+    def stop_and_release(self):
+        self.pause_queue.setChecked(True)
+        if not self.worker:
+            self.release_session()
+            return
+        # Only release tensors after the worker has left the current operation.
+        self.pending_release = True
+        self.pause_queue.setEnabled(False)
+        self.stop_queue.setEnabled(False)
+        self.cancel()
+        self.notice("已暂停排队，当前任务安全停止后释放显存")
 
     def closeEvent(self, e):
         if self.worker or any(j.status == "等待" for j in self.order):
@@ -196,6 +229,7 @@ class Work:
             return
         job = next((j for j in self.order if j.status == "等待"), None)
         if not job:
+            self.warm.clear()
             return
         self.timer.stop()
         self.play.setText("▶")
@@ -250,8 +284,33 @@ class Work:
         self.order.pop(self.jobs.currentRow())
         self.update_list()
 
-    def toggle_queue(self):
-        self.pause_queue.setText("继续排队" if self.pause_queue.isChecked() else "暂停排队")
+    def toggle_queue(self, paused):
+        self.pause_queue.setText("继续排队" if paused else "暂停排队")
+        if not paused:
+            self.next_job()
+        elif not self.worker:
+            # This also covers pausing during the gap between adjacent shots.
+            self.warm.clear()
+
+    @guarded
+    def seed_burst(self):
+        shot = self.current_shot()
+        count, accepted = QInputDialog.getInt(
+            self,
+            "同路线多种子连拍",
+            f"从种子 {shot.seed} 开始，每条加 1。保持画面、提示词和运镜设置。\n"
+            "确认后依次加入队列，每条单独保存。可在队列中暂停或移除。\n\n连拍条数",
+            2, 2, 8, 1,
+        )
+        if not accepted:
+            return
+        if shot.seed + count > 2**63:
+            raise ValueError("末条种子超出范围，请减小起始种子或连拍条数。")
+        for i in range(count):
+            seed = shot.seed + i
+            variant = replace(shot, seed=seed, title=f"{i+1:02d} · {shot.title} · 种子 {seed}")
+            self.queue(variant, start=False)
+        self.tab(1)
         self.next_job()
 
     @guarded

@@ -9,7 +9,7 @@ import tempfile
 import torch
 from safetensors.torch import load, save
 
-from .common import identity, safe_child
+from .common import commit_file, identity, safe_child
 
 MAGIC = b"WVCONDITION1\n"
 MAX_ENTRY = 32 * 1024**2
@@ -97,7 +97,7 @@ class ConditionFiles:
             try:
                 f.write(buf)
                 f.close()
-                temp.replace(path)
+                commit_file(temp, path)
             finally:
                 f.close()
                 temp.unlink(missing_ok=True)

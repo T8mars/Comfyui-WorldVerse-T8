@@ -3,7 +3,6 @@ import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import AutoTokenizer
 import ftfy
 import html
 import regex as re
@@ -269,6 +268,40 @@ def whitespace_clean(text):
     return text
 
 
+# The upstream UMT5 bundle ships a complete fast tokenizer, including the EOS
+# template. Only this exact bundle can skip AutoTokenizer's Python setup.
+_UMT5_FILES = (
+    ("tokenizer_config.json", 61728, "ed9a3a8b0faa71a70a32847e0435fe036e6e112d4df4edb7bb48a921e344dc05"),
+    ("special_tokens_map.json", 6623, "7b8a9f5040adb67b5805abdfd42c1f8d0f3d0e711f10726580eb3789cd0ad61d"),
+    ("tokenizer.json", 16837417, "6e197b4d3dbd71da14b4eb255f4fa91c9c1f2068b20a2de2472967ca3d22602b"),
+)
+
+
+def _local_umt5(name, length):
+    import hashlib
+    from pathlib import Path
+
+    if not isinstance(length, int) or not 1 <= length <= 65536:
+        return None
+    try:
+        root = Path(name)
+        if (root / "added_tokens.json").exists():
+            return None
+        for filename, size, expected in _UMT5_FILES:
+            with (root / filename).open("rb") as source:
+                raw = source.read(size + 1)
+            if len(raw) != size or hashlib.sha256(raw).hexdigest() != expected:
+                return None
+        from tokenizers import Tokenizer
+
+        tokenizer = Tokenizer.from_buffer(raw)
+        tokenizer.enable_truncation(max_length=length)
+        tokenizer.enable_padding(length=length, pad_id=0, pad_token="<pad>")
+        return tokenizer
+    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError):
+        return None
+
+
 class HuggingfaceTokenizer:
 
     def __init__(self, name, seq_len=None, clean=None, **kwargs):
@@ -277,9 +310,22 @@ class HuggingfaceTokenizer:
         self.seq_len = seq_len
         self.clean = clean
 
-        # init tokenizer
-        self.tokenizer = AutoTokenizer.from_pretrained(name, local_files_only=True, trust_remote_code=False, **kwargs)
-        self.vocab_size = self.tokenizer.vocab_size
+        self._options = kwargs
+        self._auto = None
+        self._local = None if kwargs else _local_umt5(name, seq_len)
+        self.vocab_size = (self._local.get_vocab_size(with_added_tokens=False)
+                           if self._local is not None else self.tokenizer.vocab_size)
+
+    @property
+    def tokenizer(self):
+        if self._auto is None:
+            from transformers import AutoTokenizer
+
+            self._auto = AutoTokenizer.from_pretrained(
+                self.name, local_files_only=True, trust_remote_code=False, **self._options
+            )
+            self._local = None
+        return self._auto
 
     def __call__(self, sequence, **kwargs):
         return_mask = kwargs.pop('return_mask', False)
@@ -299,6 +345,13 @@ class HuggingfaceTokenizer:
             sequence = [sequence]
         if self.clean:
             sequence = [whitespace_clean(basic_clean(u)) for u in sequence]
+        if (self._local is not None and sequence and not kwargs.keys() - {"add_special_tokens"}
+                and all(isinstance(s, str) for s in sequence)):
+            encoded = self._local.encode_batch(sequence, add_special_tokens=kwargs.get("add_special_tokens", True))
+            tokens = torch.tensor([e.ids for e in encoded], dtype=torch.long, device="cpu")
+            if return_mask:
+                return tokens, torch.tensor([e.attention_mask for e in encoded], dtype=torch.long, device="cpu")
+            return tokens
         ids = self.tokenizer(sequence, **_kwargs)
 
         # output

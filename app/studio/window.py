@@ -323,7 +323,7 @@ class Window(QMainWindow, Desk, Work):
         self.warm.clear()
         if "worldverse_t8.engine" in sys.modules:
             sys.modules["worldverse_t8.engine"].release_caches()
-        self.notice("条件编码与空闲显存缓存已释放，保留磁盘缓存和所有工程")
+        self.notice("已释放工作室的模型和内存缓存，保留磁盘缓存和所有工程")
 
     @guarded
     def performance(self):

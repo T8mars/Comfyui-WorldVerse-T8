@@ -101,6 +101,7 @@ class Desk:
                     ("打开收藏", self.browse_favorites),
                     ("保存轨迹 JSON", self.save_path),
                     ("导出镜头表", self.export_index),
+                    ("同路线多种子连拍", self.seed_burst),
                     ("批量重跑工程", self.batch),
                 ],
             )
@@ -440,9 +441,15 @@ class Desk:
         self.jobs.setContextMenuPolicy(Qt.CustomContextMenu)
         q.addWidget(label("按加入顺序逐个生成。双击条目可恢复当时的设置。", "sub", True))
         q.addWidget(self.jobs, 1)
-        self.pause_queue = button("暂停排队", self.toggle_queue)
+        self.pause_queue = button("暂停排队")
         self.pause_queue.setCheckable(True)
+        self.pause_queue.toggled.connect(self.toggle_queue)
         q.addWidget(row(self.pause_queue, button("移除等待项", self.remove_queued)))
+        self.stop_queue = button(
+            "停止并释放显存", self.stop_and_release, "danger",
+            "停止当前任务并暂停队列。到达安全位置后释放本工作室的模型和内存缓存，保留等待项与已写入的片段。",
+        )
+        q.addWidget(self.stop_queue)
         q.addWidget(row(button("重新生成", self.retry), button("恢复设置", self.restore_job)))
         self.events = QPlainTextEdit()
         self.events.setReadOnly(True)

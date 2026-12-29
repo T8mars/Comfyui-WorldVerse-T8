@@ -18,7 +18,7 @@ import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
-from .common import identity, write_json
+from .common import commit_file, identity, write_json
 from .cuda_runtime import memory_info
 from .compact import manifest_for, mode_options
 from .lite import LiteDecoder
@@ -197,7 +197,8 @@ class Renderer:
         self.step_start = []
         self.phase = "startup"
         self.is_studio = device is None
-        self.batch = batch if self.is_studio else None
+        # Single host renders pass None. Paired takes own one short-lived batch.
+        self.batch = batch
         self.reuse = None
         self.warm_key = identity(
             info.fingerprint,
@@ -410,6 +411,11 @@ class Renderer:
             kind, self.norm_rotary = _probe_fused(device, self.plan.notes)
             self.report["rotary_backend"] = kind
             self.plan.fused = bool(kind)
+        self.affine = None
+        if self.plan.profile in FAST_MODES and self.plan.fused and self.quant_kernel is not None:
+            from .fused import probe_affine
+            self.affine = probe_affine(device, self.quant_kernel, self.plan.notes)
+            self.report["fused_affine"] = self.affine is not None
         self.report["packed_cuda"] = bool(self.quant_kernel)
         if self.gemm == "post":
             self.plan.notes.append("本机使用 FP8 矩阵乘法，逐行和逐列缩放在乘法后执行")
@@ -650,6 +656,7 @@ class Renderer:
                     child.t8_sdpa_fallbacks = self.report.get("sdpa_fallbacks")
                 if isinstance(child, wan_dit.DiTBlock):
                     child.t8_ffn_rows = self.plan.ffn_rows
+                    child.t8_affine = self.affine
                     if getattr(child, "camera_qk_proj", None) is not None:
                         child.camera_qk_proj.t8_no_cache = True
         pipe.dit.t8_history_slot = self.budget.slot
@@ -659,6 +666,12 @@ class Renderer:
         self.pager = LayerPager(tail, self.device, self.plan.group, self.plan.prefetch, self.check,
                                 coalesce=transfer)
         self.report["coalesced_groups"] = sum(g.slab is not None for g in self.pager.groups)
+        # Bound both the copy queue and temporary RAM for small Q4 camera shots.
+        if (transfer and self.plan.prefetch and self.plan.kv == "int8"
+                and self.plan.group == 1 and self.plan.gpu_budget >= 7
+                and self.shot.size[0] * self.shot.size[1] <= 416 * 240
+                and self.shot.scene.kind == "camera_only" and len(self.shot.scene.images) == 1):
+            self.pager.enable_staging(self.budget, self.report)
 
         def on_block(*_):
             self.check()
@@ -834,7 +847,7 @@ class Renderer:
             str(tmp),
             metadata=meta,
         )
-        os.replace(tmp, target)
+        commit_file(tmp, target)
 
     @torch.no_grad()
     def render(self, sink):
@@ -895,6 +908,10 @@ class Renderer:
             h.remove()
         self.handles.clear()
         if self.pager:
+            groups = self.pager.groups
+            if any(g.transferred_bytes for g in groups):
+                self.report["paged_weight_bytes"] = sum(g.transferred_bytes for g in groups)
+                self.report["cached_projection_bytes_saved"] = sum(g.skipped_bytes for g in groups)
             self.pager.close()
         if self.text_pager:
             self.text_pager.close()

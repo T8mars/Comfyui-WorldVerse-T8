@@ -485,9 +485,11 @@ class Task(QThread):
         try:
             result = self.target(self.event.emit, self.check)
             self.success.emit(result)
+        except Cancelled as exc:
+            self.failed.emit(str(exc) or "已取消任务", "", True)
         except BaseException as exc:
             details = traceback.format_exc()
             print(details, flush=True)
-            self.failed.emit(str(exc) or type(exc).__name__, details, isinstance(exc, Cancelled))
+            self.failed.emit(str(exc) or type(exc).__name__, details, False)
         finally:
             self.target = None

@@ -457,6 +457,7 @@ class Advanced(Dialog):
         self.limit = spin(0, 512, opt.vram_limit, 0.5, 1, " GiB")
         self.group = combo([1, 2, 4], opt.group)
         self.prefetch = check("预取下一组权重", opt.prefetch)
+        self.prefetch.setToolTip("小画幅 Q4_K 加速任务在主存充足时可临时锁定最多 3.5 GiB 系统内存。关闭预取可停用。")
         self.cache = check("复用条件编码", opt.cache)
         self.fused = check("试用融合内核", opt.fused)
         self.conditions = check("跨启动复用  ·  在输出目录保存提示词和首图编码，最多 512 MiB", opt.condition_files)

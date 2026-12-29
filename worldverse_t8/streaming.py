@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
+import mmap
 import weakref
 
+import psutil
 import torch
 from torch import nn
 from safetensors import safe_open
@@ -13,6 +15,132 @@ from .packing import PackedLinear, eligible
 from .history import compress, expand_into
 from .profiles import GIB
 from .tensor_io import fast_read, source_tensors
+from .worldverse.utils.inference_cache import cached_cross_kv
+
+
+_MIB = 1 << 20
+
+
+class _TransferWindow:
+    """Two reusable buffers. CPU writes wait for DMA, GPU writes wait for the last layer."""
+
+    def __init__(self, host, device):
+        self.host = host
+        self.gpu = torch.empty(host.numel(), dtype=torch.uint8, device=device)
+        self.uploaded = None
+        # Pair the allocator's original stream with a possible side-stream
+        # first write. Recycled GPU storage may still have outstanding work.
+        self.finished = torch.cuda.current_stream(device).record_event()
+
+    def upload(self, source):
+        if self.uploaded is not None:
+            self.uploaded.synchronize()
+        size = source.numel()
+        staging = self.host[:size]
+        staging.copy_(source)
+        stream = torch.cuda.current_stream(self.gpu.device)
+        if self.finished is not None:
+            stream.wait_event(self.finished)
+        target = self.gpu[:size]
+        target.copy_(staging, non_blocking=True)
+        self.uploaded = stream.record_event()
+        return target
+
+    def release(self):
+        self.finished = torch.cuda.current_stream(self.gpu.device).record_event()
+
+
+class _HostPages:
+    """Task-owned CPU pages. Never leave GiBs of pinned cache in a shared host."""
+
+    LIMIT = 3584 * _MIB
+    PAGE = 128 * _MIB
+
+    def __init__(self, device, report):
+        self.device = device
+        self.report = report
+        self.pages = []
+        self.history = []
+        self.bytes = 0
+        self.stopped = False
+        self.stream = torch.cuda.current_stream(device)
+        self.reset_history()
+
+    def reset_history(self):
+        # Chunks are serialized on this stream and output is flushed to CPU
+        # before the next window. The last prefix is no longer referenced.
+        self.index = self.offset = 0
+
+    def reserve(self, size):
+        if self.stopped or size <= 0 or self.bytes + size > self.LIMIT:
+            return None
+        if psutil.virtual_memory().available < 18 * GIB:
+            self.stopped = True
+            return None
+        try:
+            runtime = torch.cuda.cudart()
+            if not all(hasattr(runtime, name) for name in ("cudaHostRegister", "cudaHostUnregister")):
+                return None
+            # Own a page-aligned anonymous mapping per slab. frombuffer keeps
+            # the mapping alive until the very last view goes away. Returning
+            # large pages to the OS avoids a high-water mark in host allocators.
+            page = torch.frombuffer(mmap.mmap(-1, size), dtype=torch.uint8)
+            if page.data_ptr() % 4096:
+                self.stopped = True
+                return None
+            result = int(runtime.cudaHostRegister(page.data_ptr(), size, 0))
+        except (OSError, RuntimeError, TypeError, AttributeError, MemoryError, ValueError):
+            self.stopped = True
+            return None
+        if result:
+            self.stopped = True
+            self.report["host_registration_fallback"] = result
+            return None
+        self.pages.append(page)
+        self.bytes += size
+        self.report["staging_mib"] = round(self.bytes / _MIB, 2)
+        return page
+
+    def save(self, packed, scales):
+        size = packed.nbytes + scales.nbytes
+        if self.stopped or size > self.PAGE or torch.cuda.current_stream(self.device) != self.stream:
+            return None
+        if self.offset + size > self.PAGE:
+            self.index += 1
+            self.offset = 0
+        if self.index >= len(self.history):
+            page = self.reserve(self.PAGE)
+            if page is None:
+                self.stopped = True
+                return None
+            self.history.append(page)
+        part = self.history[self.index][self.offset : self.offset + size]
+        self.offset += (size + 255) // 256 * 256
+        data = part[:packed.nbytes].view(packed.dtype).view_as(packed)
+        factors = part[packed.nbytes:].view(scales.dtype).view_as(scales)
+        data.copy_(packed, non_blocking=True)
+        factors.copy_(scales, non_blocking=True)
+        return data, factors
+
+    def close(self):
+        if not self.pages:
+            return
+        self.stopped = True
+        try:
+            self.stream.synchronize()
+        finally:
+            errors = []
+            with torch.cuda.device(self.device):
+                runtime = torch.cuda.cudart()
+                for page in reversed(self.pages):
+                    result = int(runtime.cudaHostUnregister(page.data_ptr()))
+                    if result:
+                        errors.append(result)
+            self.history.clear()
+            self.pages.clear()
+            self.report["staging_released"] = not errors
+            if errors:
+                self.report["staging_release_errors"] = errors
 
 
 class PrefixBudget:
@@ -21,11 +149,14 @@ class PrefixBudget:
     def __init__(self, plan, fast=None):
         self.plan = plan
         self.fast = fast
+        self.pages = None
         self.reset()
 
     def reset(self):
         self.gpu_bytes = 0
         self.host_bytes = 0
+        if self.pages is not None:
+            self.pages.reset_history()
 
     def slot(self):
         return PrefixSlot(self)
@@ -53,9 +184,14 @@ class PrefixSlot:
                 saved = packed.contiguous() if packed._base is None else packed.clone()
                 self.budget.gpu_bytes += nbytes
             else:
-                saved = packed.to(device="cpu", copy=True).contiguous()
-                if scales is not None:
-                    scales = scales.cpu()
+                pages = self.budget.pages
+                result = pages.save(packed, scales) if pages is not None and scales is not None else None
+                if result is not None:
+                    saved, scales = result
+                else:
+                    saved = packed.to(device="cpu", copy=True).contiguous()
+                    if scales is not None:
+                        scales = scales.cpu()
                 self.budget.host_bytes += nbytes
             self.storage.append((saved, scales))
 
@@ -80,16 +216,32 @@ class _Group:
     def __init__(self, blocks, device, *, coalesce=False):
         self.device = device
         self.parts = []
-        self.slab = self.active = None
+        self.slab = self.active = self.window = None
         self.spans = []
         self.ready = None
         self.live = False
+        self.cross = []
+        self.skipped_bytes = self.transferred_bytes = 0
+        optional = []
         for block in blocks:
+            # Store only cross-attention K/V modules at the end of the slab.
+            # Self-attention, query, output, and camera projections are always needed.
+            cross = getattr(block, "cross_attn", None)
+            optional_modules = set()
+            if coalesce and cross is not None and hasattr(cross, "_text_kv"):
+                self.cross.append(cross)
+                for key in ("k", "v", "norm_k", "k_img", "v_img", "norm_k_img"):
+                    sub = getattr(cross, key, None)
+                    if sub is not None:
+                        optional_modules.update(sub.modules())
             for module in block.modules():
+                parts = optional if module in optional_modules else self.parts
                 for mapping in (module._parameters, module._buffers):
                     for name, tensor in mapping.items():
                         if tensor is not None and tensor.device.type == "cpu":
-                            self.parts.append((mapping, name, tensor))
+                            parts.append((mapping, name, tensor))
+        self.hot_count = len(self.parts)
+        self.parts.extend(optional)
         if coalesce and self.parts:
             self._coalesce(blocks[0])
 
@@ -127,8 +279,19 @@ class _Group:
         self.live = True
         with torch.cuda.stream(stream) if stream is not None else nullcontext():
             if self.slab is not None:
-                self.active = self.slab.to(device=self.device, non_blocking=True)
-                for (mapping, name, tensor), (a, b) in zip(self.parts, self.spans):
+                count, size = len(self.parts), self.slab.numel()
+                if 0 < self.hot_count < count and self.cross and all(cached_cross_kv(c) for c in self.cross):
+                    count = self.hot_count
+                    size = self.spans[count][0]
+                    self.skipped_bytes += self.slab.numel() - size
+                self.transferred_bytes += size
+                if self.window is not None:
+                    self.active = self.window.upload(self.slab[:size])
+                else:
+                    self.active = self.slab[:size].to(device=self.device, non_blocking=True)
+                for i in range(count):
+                    mapping, name, tensor = self.parts[i]
+                    a, b = self.spans[i]
                     mapping[name] = self.active[a:b].view(tensor.dtype).view_as(tensor)
             else:
                 for mapping, name, tensor in self.parts:
@@ -149,6 +312,8 @@ class _Group:
 
     def restore(self):
         if self.live:
+            if self.window is not None:
+                self.window.release()
             for mapping, name, source in self.parts:
                 mapping[name] = source
             self.active = None
@@ -163,6 +328,7 @@ class LayerPager:
         self.device = device
         self.handles = []
         self.groups = []
+        self.pages = None
         self.stream = torch.cuda.Stream(device=device) if prefetch and len(blocks) > group_size else None
         self.check = check
         self_ref = weakref.ref(self)
@@ -193,15 +359,49 @@ class LayerPager:
             self.handles.append(members[0].register_forward_pre_hook(begin))
             self.handles.append(members[-1].register_forward_hook(end, always_call=True))
 
+    def enable_staging(self, budget, report):
+        if (self.stream is None or len(self.groups) < 3
+                or any(group.slab is None for group in self.groups)):
+            return
+        memory = psutil.virtual_memory()
+        # Restrict page locking to machines with headroom. Small-memory
+        # desktops keep the original pageable path, as does prefetch off.
+        if memory.total < 48 * GIB or memory.available < 18 * GIB + _HostPages.LIMIT:
+            return
+        size = max(group.slab.numel() for group in self.groups)
+        if size > 256 * _MIB:
+            return
+        size = (size + 4095) // 4096 * 4096
+        self.pages = _HostPages(self.device, report)
+        pair = [self.pages.reserve(size) for _ in range(2)]
+        if any(buf is None for buf in pair):
+            self.pages.close()
+            return
+        try:
+            windows = [_TransferWindow(buf, self.device) for buf in pair]
+        except torch.cuda.OutOfMemoryError:
+            self.pages.close()
+            # Return to normal layer-by-layer allocations, including the
+            # existing lower-budget retry if the task itself cannot fit.
+            report["staging_skipped"] = "gpu_memory"
+            return
+        for i, group in enumerate(self.groups):
+            group.window = windows[i % 2]
+        budget.pages = self.pages
+
     def close(self):
-        if self.stream is not None:
-            self.stream.synchronize()
-        for group in self.groups:
-            group.restore()
-        for handle in self.handles:
-            handle.remove()
-        self.groups.clear()
-        self.handles.clear()
+        try:
+            if self.stream is not None:
+                self.stream.synchronize()
+            for group in self.groups:
+                group.restore()
+        finally:
+            for handle in self.handles:
+                handle.remove()
+            self.groups.clear()
+            self.handles.clear()
+            if self.pages is not None:
+                self.pages.close()
 
 
 def load_layers(

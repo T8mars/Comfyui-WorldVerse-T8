@@ -36,6 +36,18 @@ def read_json(path, *, mb=16):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def commit_file(source, target):
+    """Windows readers may briefly deny rename of a progress file. Never truncate it."""
+    for delay in (0.01, 0.02, 0.04, 0.08, 0.15, 0.25, 0.4, 0.5, None):
+        try:
+            os.replace(source, target)
+            return
+        except OSError as exc:
+            if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
+
+
 def write_json(path, value: Any):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +56,7 @@ def write_json(path, value: Any):
         scratch.write_text(
             json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
-        os.replace(scratch, path)
+        commit_file(scratch, path)
     finally:
         scratch.unlink(missing_ok=True)
     return path

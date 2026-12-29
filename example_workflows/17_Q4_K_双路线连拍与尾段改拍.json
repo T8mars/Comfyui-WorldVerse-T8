@@ -1,0 +1,819 @@
+{
+  "id": "57ed7bbc-2983-570b-9e41-a5ea5cf873e0",
+  "revision": 0,
+  "last_node_id": 13,
+  "last_link_id": 15,
+  "nodes": [
+    {
+      "id": 13,
+      "type": "Note",
+      "pos": [
+        0,
+        -217
+      ],
+      "size": [
+        845,
+        143
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "A 推进 32 帧，B 保留前 24 帧，用相同的种子从断点改拍末尾 8 帧。启用缓存，兼容时两条只加载一次权重。\n独立比较两条路线或换种子时把「B 沿用 A 前几帧」设为 0。只想再改 B 可用 13 号工作流读取 A 的历史。\n连拍节点的两个片段都可单独导出。默认输出 A / B 对照和 B 成片。"
+      ],
+      "title": "WorldVerse   /   17     同一镜头，两种结尾",
+      "color": "#23433F",
+      "bgcolor": "#1C302E"
+    },
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        315,
+        324
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "01   选择参考图"
+    },
+    {
+      "id": 2,
+      "type": "T8WVImageScene",
+      "pos": [
+        0,
+        400
+      ],
+      "size": [
+        315,
+        215
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "links": [
+            2,
+            4,
+            8
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVImageScene",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        65,
+        "",
+        -1
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "02   视场角与场景描述"
+    },
+    {
+      "id": 3,
+      "type": "T8WVModel",
+      "pos": [
+        0,
+        724
+      ],
+      "size": [
+        330,
+        467
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "WV_MODEL",
+          "links": [
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVModel",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        "WorldVerse-AR-GGUF-Q4_K",
+        "turbo",
+        "auto",
+        "auto",
+        7.0,
+        "auto",
+        "auto",
+        "1",
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "color": "#4B3C2C",
+      "bgcolor": "#342C23",
+      "title": "本地 Q4_K  ·  全帧加速"
+    },
+    {
+      "id": 4,
+      "type": "T8WVPath",
+      "pos": [
+        414,
+        0
+      ],
+      "size": [
+        340,
+        509
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "links": [
+            3,
+            9
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "diagram",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "metrics",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVPath",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        "push",
+        32,
+        0.65,
+        9.0,
+        "smooth",
+        1.0,
+        0.5,
+        0.5,
+        1.0,
+        "[{\"t\": 0.0}, {\"t\": 0.55, \"x\": 0.11, \"up\": 0.025, \"z\": 0.05, \"yaw\": -5}, {\"t\": 1.0, \"x\": 0.15, \"z\": 0.11, \"yaw\": -7}]",
+        0,
+        416,
+        240
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "A   向前推近 32 帧"
+    },
+    {
+      "id": 5,
+      "type": "T8WVTrimPath",
+      "pos": [
+        828,
+        0
+      ],
+      "size": [
+        338,
+        190
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVTrimPath",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        24,
+        "prefix",
+        "linear"
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "B   保留 24 帧原机位"
+    },
+    {
+      "id": 6,
+      "type": "T8WVPath",
+      "pos": [
+        414,
+        613
+      ],
+      "size": [
+        340,
+        526
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "diagram",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "metrics",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVPath",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        "pan_right",
+        9,
+        0.65,
+        3,
+        "smooth",
+        1.0,
+        0.5,
+        0.5,
+        1.0,
+        "[{\"t\": 0.0}, {\"t\": 0.55, \"x\": 0.11, \"up\": 0.025, \"z\": 0.05, \"yaw\": -5}, {\"t\": 1.0, \"x\": 0.15, \"z\": 0.11, \"yaw\": -7}]",
+        0,
+        416,
+        240
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "B   末尾缓慢右摇"
+    },
+    {
+      "id": 7,
+      "type": "T8WVJoin",
+      "pos": [
+        828,
+        302
+      ],
+      "size": [
+        338,
+        210
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first",
+          "type": "WV_PATH",
+          "link": 5
+        },
+        {
+          "name": "second",
+          "type": "WV_PATH",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "WV_PATH",
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "diagram",
+          "type": "IMAGE",
+          "links": [
+            15
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "frames",
+          "type": "INT",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVJoin",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        0,
+        1.0
+      ],
+      "color": "#203C37",
+      "bgcolor": "#192D2D",
+      "title": "接续成完整 32 帧"
+    },
+    {
+      "id": 8,
+      "type": "T8WVRenderPair",
+      "pos": [
+        1240,
+        0
+      ],
+      "size": [
+        375,
+        543
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "WV_MODEL",
+          "link": 7
+        },
+        {
+          "name": "scene",
+          "type": "WV_SCENE",
+          "link": 8
+        },
+        {
+          "name": "path_a",
+          "type": "WV_PATH",
+          "link": 9
+        },
+        {
+          "name": "path_b",
+          "type": "WV_PATH",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "clip_a",
+          "type": "WV_CLIP",
+          "links": [
+            11
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "clip_b",
+          "type": "WV_CLIP",
+          "links": [
+            12,
+            13
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "contact_sheets",
+          "type": "IMAGE",
+          "links": [
+            14
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "run_info",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVRenderPair",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        "Q4_K_两种结尾",
+        416,
+        240,
+        42,
+        42,
+        24,
+        "",
+        1.0
+      ],
+      "color": "#4B3C2C",
+      "bgcolor": "#342C23",
+      "title": "双路线连拍   ·   B 沿用 24 帧"
+    },
+    {
+      "id": 9,
+      "type": "T8WVCompare",
+      "pos": [
+        1706,
+        0
+      ],
+      "size": [
+        530,
+        451
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "left",
+          "type": "WV_CLIP",
+          "link": 11
+        },
+        {
+          "name": "right",
+          "type": "WV_CLIP",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "file",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVCompare",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        8
+      ],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "A / B 结尾对照"
+    },
+    {
+      "id": 10,
+      "type": "T8WVExport",
+      "pos": [
+        1706,
+        567
+      ],
+      "size": [
+        530,
+        585
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "WV_CLIP",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "file",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8WVExport",
+        "cnr_id": "worldverse-t8",
+        "ver": "1.2.0"
+      },
+      "widgets_values": [
+        8,
+        0,
+        0,
+        1,
+        false
+      ],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "B   另存成片"
+    },
+    {
+      "id": 11,
+      "type": "PreviewImage",
+      "pos": [
+        1240,
+        700
+      ],
+      "size": [
+        375,
+        369
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "首中尾   ·   A 与 B"
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [
+        828,
+        700
+      ],
+      "size": [
+        338,
+        369
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2B3C52",
+      "bgcolor": "#202A39",
+      "title": "B   相机轨迹"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "WV_SCENE"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "WV_PATH"
+    ],
+    [
+      4,
+      2,
+      0,
+      6,
+      0,
+      "WV_SCENE"
+    ],
+    [
+      5,
+      5,
+      0,
+      7,
+      0,
+      "WV_PATH"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      1,
+      "WV_PATH"
+    ],
+    [
+      7,
+      3,
+      0,
+      8,
+      0,
+      "WV_MODEL"
+    ],
+    [
+      8,
+      2,
+      0,
+      8,
+      1,
+      "WV_SCENE"
+    ],
+    [
+      9,
+      4,
+      0,
+      8,
+      2,
+      "WV_PATH"
+    ],
+    [
+      10,
+      7,
+      0,
+      8,
+      3,
+      "WV_PATH"
+    ],
+    [
+      11,
+      8,
+      0,
+      9,
+      0,
+      "WV_CLIP"
+    ],
+    [
+      12,
+      8,
+      1,
+      9,
+      1,
+      "WV_CLIP"
+    ],
+    [
+      13,
+      8,
+      1,
+      10,
+      0,
+      "WV_CLIP"
+    ],
+    [
+      14,
+      8,
+      2,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      7,
+      1,
+      12,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.605,
+      "offset": [
+        145,
+        410
+      ]
+    }
+  },
+  "version": 0.4
+}

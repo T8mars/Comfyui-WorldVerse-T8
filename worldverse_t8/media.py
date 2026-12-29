@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-import os
 from pathlib import Path
 import shutil
 from typing import Iterable
@@ -13,7 +12,7 @@ from uuid import uuid4
 import numpy as np
 from PIL import Image, ImageOps
 
-from .common import read_json, safe_child, write_json, slug
+from .common import commit_file, read_json, safe_child, write_json, slug
 
 
 def encode_mp4(images: Iterable[Image.Image], output, fps, check=lambda: None, crf=16):
@@ -56,7 +55,7 @@ def encode_mp4(images: Iterable[Image.Image], output, fps, check=lambda: None, c
                 raise ValueError("没有可供编码的画面")
             for packet in stream.encode():
                 container.mux(packet)
-        os.replace(temp, output)
+        commit_file(temp, output)
     finally:
         temp.unlink(missing_ok=True)
     return output
@@ -181,7 +180,7 @@ class FrameSink:
         scratch = p.with_suffix(".tmp")
         try:
             img.save(scratch, "PNG", compress_level=2)
-            os.replace(scratch, p)
+            commit_file(scratch, p)
         finally:
             scratch.unlink(missing_ok=True)
 

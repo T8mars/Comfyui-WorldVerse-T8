@@ -75,6 +75,18 @@ def project(scope, module, *args):
     return values[key]
 
 
+def cached_cross_kv(cross):
+    """True only when both bound projections would hit this request's cache."""
+    cache = _request.get()
+    if cache is None or not cache.kv or cache.context is None:
+        return False
+    projections = (cross._text_kv, cross._image_kv) if cross.has_image_input else (cross._text_kv,)
+    return all(
+        not getattr(fn, "t8_no_cache", False) and (fn, cache.context) in cache.scene
+        for fn in projections
+    )
+
+
 def cache_joint_kv():
     cache = _request.get()
     return cache is not None and cache.kv

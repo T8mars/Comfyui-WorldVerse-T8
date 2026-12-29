@@ -1,10 +1,10 @@
+# Modified by T8, 2026-12-29, for local WorldVerse Studio and ComfyUI inference. See NOTICE.
 """OpenCLIP ViT-H/14 vision encoder used by Wan2.1-I2V."""
 import math
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import torchvision.transforms as T
 
 from .wan_dit import flash_attention
 
@@ -180,10 +180,14 @@ class WanImageEncoder(torch.nn.Module):
     def __init__(self):
         super().__init__()
         self.model = XLMRobertaCLIP()
-        self.normalize = T.Normalize(
-            mean=[0.48145466, 0.4578275, 0.40821073],
-            std=[0.26862954, 0.26130258, 0.27577711],
-        )
+
+    @staticmethod
+    def normalize(x):
+        # Match the original per-channel dtype and operation order. No vision
+        # package initialization for camera previews or cached image features.
+        mean = x.new_tensor([0.48145466, 0.4578275, 0.40821073]).view(3, 1, 1)
+        std = x.new_tensor([0.26862954, 0.26130258, 0.27577711]).view(3, 1, 1)
+        return x.sub(mean).div_(std)
 
     def encode_image(self, videos):
         size = (self.model.image_size,) * 2

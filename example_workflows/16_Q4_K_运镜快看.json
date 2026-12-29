@@ -105,7 +105,7 @@
       "properties": {
         "Node name for S&R": "T8WVImageScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         65,
@@ -150,7 +150,7 @@
       "properties": {
         "Node name for S&R": "T8WVModel",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "WorldVerse-AR-GGUF-Q4_K",
@@ -220,7 +220,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "push",
@@ -305,7 +305,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "Q4_K_motion8",
@@ -361,7 +361,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8,

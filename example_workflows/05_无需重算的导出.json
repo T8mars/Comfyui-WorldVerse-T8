@@ -72,7 +72,7 @@
       "properties": {
         "Node name for S&R": "T8WVLoadClip",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "请填写生成结果文件夹名"
@@ -119,7 +119,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8.0,
@@ -170,7 +170,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         16.0,
@@ -258,7 +258,7 @@
       "properties": {
         "Node name for S&R": "T8WVSmooth",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8.0,

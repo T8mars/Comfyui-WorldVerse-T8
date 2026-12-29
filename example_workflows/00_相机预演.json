@@ -105,7 +105,7 @@
       "properties": {
         "Node name for S&R": "T8WVImageScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         65,
@@ -162,7 +162,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "push",
@@ -229,7 +229,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "orbit_right",

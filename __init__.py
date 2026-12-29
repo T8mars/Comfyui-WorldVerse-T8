@@ -16,7 +16,7 @@ import folder_paths
 from .worldverse_t8.camera import PRESETS, EASINGS, DEFAULT_KEYS, MAX_FRAMES, CameraPath, fit_size
 from .worldverse_t8.common import new_dir, safe_child, read_json
 from .worldverse_t8.guidance import make_mask, overlay
-from .worldverse_t8.jobs import Shot, run, clip_checkpoint
+from .worldverse_t8.jobs import Shot, run, clip_checkpoint, pair_shots, run_pair
 from .worldverse_t8.media import Clip, compare_clips
 from .worldverse_t8.models import model_choices, inspect_model
 from .worldverse_t8.profiles import (
@@ -91,8 +91,8 @@ def _float(key, title, default=0.0, lo=0.0, hi=100.0, step=0.01, advanced=False)
     )
 
 
-def _bool(key, title, default=False, advanced=False):
-    return io.Boolean.Input(key, display_name=title, default=default, advanced=advanced)
+def _bool(key, title, default=False, advanced=False, tip=None):
+    return io.Boolean.Input(key, display_name=title, default=default, advanced=advanced, tooltip=tip)
 
 
 def _str(key, title, default="", multiline=False, advanced=False):
@@ -166,7 +166,8 @@ class SelectModel(io.ComfyNode):
                 _choice("kv", KV_MODES, "auto", "历史缓存", True),
                 _choice("backend", BACKENDS, "auto", "注意力", True),
                 _choice("group", ["1", "2", "4"], "1", "每组层数", True),
-                _bool("prefetch", "预取下一组", True, True),
+                _bool("prefetch", "预取下一组", True, True,
+                      tip="小画幅 Q4_K 加速任务在主存充足时可临时锁定最多 3.5 GiB 系统内存。关闭预取可停用。"),
                 _bool("cache", "复用条件编码", True, True),
                 _bool("fused", "试用融合算子", False, True),
                 _bool("full_check", "校验全部 SHA-256", False, True),
@@ -563,6 +564,30 @@ class SaveScene(io.ComfyNode):
         return io.NodeOutput(str(folder), _image(board), ui=ui.PreviewText(str(folder)))
 
 
+def _render_in_host(model, shots, keep=0):
+    device = mm.get_torch_device()
+    if device.type != "cuda":
+        raise ValueError("AR 生成需要 NVIDIA CUDA。路径预演可在 CPU 完成")
+    pbar = ProgressBar(1000)
+
+    def notify(e):
+        check()
+        preview = ("JPEG", e.preview, 768) if e.preview is not None else None
+        pbar.update_absolute(max(1, int(e.fraction * 1000)), 1000, preview)
+
+    with torch.cuda.device(device):
+        requested = int(memory_budget(model.options, mm.get_total_memory(device) / GIB) * GIB)
+        if mm.get_free_memory(device) < requested:
+            mm.free_memory(requested, device)
+        mm.soft_empty_cache()
+        try:
+            if len(shots) == 1:
+                return run(shots[0], notify, check, device)
+            return run_pair(shots, keep, notify, check, device)
+        finally:
+            mm.soft_empty_cache()
+
+
 class Render(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -641,31 +666,61 @@ class Render(io.ComfyNode):
             stop_at=stop_at,
         )
         shot.validate()
-        device = mm.get_torch_device()
-        if device.type != "cuda":
-            raise ValueError("AR 生成需要 NVIDIA CUDA。路径预演可在 CPU 完成")
-        pbar = ProgressBar(1000)
-
-        def notify(e):
-            check()
-            preview = ("JPEG", e.preview, 768) if e.preview is not None else None
-            pbar.update_absolute(max(1, int(e.fraction * 1000)), 1000, preview)
-
-        with torch.cuda.device(device):
-            # Respect named saver caps too. If enough memory is already free,
-            # leave the host's other models and their usage flags untouched.
-            requested = int(memory_budget(model.options, mm.get_total_memory(device) / GIB) * GIB)
-            if mm.get_free_memory(device) < requested:
-                mm.free_memory(requested, device)
-            mm.soft_empty_cache()
-            try:
-                result = run(shot, notify, check, device)
-            finally:
-                mm.soft_empty_cache()
+        result = _render_in_host(model, (shot,))
         data = dict(result.report, folder=result.directory.name)
         return io.NodeOutput(
             result.clip, _image(result.clip.preview()), json.dumps(data, ensure_ascii=False, indent=2)
         )
+
+
+class RenderPair(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return _schema(
+            "RenderPair",
+            "双路线连拍",
+            [
+                Model.Input("model"), SceneIn.Input("scene"),
+                Camera.Input("path_a", display_name="相机 A"), Camera.Input("path_b", display_name="相机 B"),
+                _str("title", "镜头名", "双路线"),
+                _int("width", "宽 · 0 自适应", 416, 0, 16384, False, 16),
+                _int("height", "高 · 0 自适应", 240, 0, 16384, False, 16),
+                io.Int.Input("seed_a", display_name="种子 A", default=42, min=0, max=0x1FFFFFFFFFFFFF,
+                             control_after_generate=False),
+                io.Int.Input("seed_b", display_name="种子 B", default=42, min=0, max=0x1FFFFFFFFFFFFF,
+                             control_after_generate=False),
+                _int("keep", "B 沿用 A 前几帧 · 0 独立", 0, 0, MAX_FRAMES, False, 8),
+                _str("prompt", "留空使用建场描述", "", True),
+                _float("guidance", "几何引导强度", 1.0, 0.0, 3.0, 0.05, True),
+            ],
+            [Movie.Output("clip_a"), Movie.Output("clip_b"), io.Image.Output("contact_sheets"),
+             io.String.Output("run_info")],
+            "同一首图顺序生成 A、B，条件兼容时复用权重，退出即释放。保留前段需相同种子和机位，"
+            "按 8 帧对齐。换种子或使用运镜快看时设为 0。改动任一输入会重跑两条。",
+        )
+
+    @classmethod
+    def execute(cls, model, scene, path_a, path_b, title, width, height, seed_a, seed_b, keep, prompt, guidance):
+        check()
+        if bool(width) != bool(height):
+            raise ValueError("请同时设置宽高，或同时设为 0 以自适应")
+        size = (width, height) if width else fit_size(scene.size, 512)
+        shot = Shot(model.root, scene, path_a, _folder(), size, title=title, prompt=prompt or None,
+                    seed=seed_a, options=model.options, lite=model.lite, fps=None, guidance=guidance,
+                    checkpoints=model.options.profile != "motion8")
+        pair = pair_shots(shot, path_b, seed_b, keep)
+        a, b = _render_in_host(model, pair, keep)
+        data = {key: dict(r.report, folder=r.directory.name) for key, r in (("A", a), ("B", b))}
+        # Contact sheets for one- and two-frame clips can have different widths.
+        images = [r.clip.preview() for r in (a, b)]
+        w, h = max(i.width for i in images), max(i.height for i in images)
+        previews = []
+        for image in images:
+            canvas = Image.new("RGB", (w, h), "#15191c")
+            canvas.paste(image, ((w - image.width) // 2, 0))
+            previews.append(_image(canvas))
+        return io.NodeOutput(a.clip, b.clip, torch.cat(previews, dim=0),
+                             json.dumps(data, ensure_ascii=False, indent=2))
 
 
 class LoadClip(io.ComfyNode):
@@ -1120,6 +1175,7 @@ class WorldVerseExtension(ComfyExtension):
             JoinPath,
             SaveScene,
             Render,
+            RenderPair,
             LoadClip,
             GetFrames,
             SaveVideo,

@@ -26,35 +26,52 @@ def _check(status, where):
         raise RuntimeError(f"CUDA {where} error {status}")
 
 
+@lru_cache(maxsize=1)
+def _monitor():
+    # NVML init and shutdown are reference-counted and can each stall a WDDM
+    # render thread. Hold one reference, never cache the free-memory reading.
+    import atexit
+
+    nvml = C.WinDLL("nvml.dll", winmode=0x800)
+    init = _function(nvml, "nvmlInit_v2", [])
+    shutdown = _function(nvml, "nvmlShutdown", [])
+    by_uuid = _function(nvml, "nvmlDeviceGetHandleByUUID", [Str, C.POINTER(Ptr)])
+    query = _function(nvml, "nvmlDeviceGetMemoryInfo", [Ptr, Ptr])
+    get_count = _function(nvml, "nvmlDeviceGetCount_v2", [C.POINTER(UInt)])
+    by_index = _function(nvml, "nvmlDeviceGetHandleByIndex_v2", [UInt, C.POINTER(Ptr)])
+    if init():
+        return None
+    atexit.register(shutdown)
+    return by_uuid, query, get_count, by_index
+
+
+def _physical_free(uuid):
+    api = _monitor()
+    if api is None:
+        return None
+    by_uuid, query, get_count, by_index = api
+    handle = Ptr()
+    if not uuid or by_uuid(("GPU-" + uuid).encode("ascii"), C.byref(handle)):
+        # CUDA ordinal zero need not be NVML ordinal zero on multi-GPU hosts.
+        count = UInt()
+        if get_count(C.byref(count)) or count.value != 1 or by_index(0, C.byref(handle)):
+            return None
+    physical = (C.c_ulonglong * 3)()  # nvmlMemory_t: total, free, used
+    if not query(handle, C.byref(physical)) and physical[0] and physical[1] <= physical[0]:
+        return physical[1]
+    return None
+
+
 def memory_info(device):
     """Limit CUDA's WDDM process budget by the card's actual free physical VRAM."""
     free, total = torch.cuda.mem_get_info(device)
     if os.name != "nt" or torch.version.hip:
         return free, total
     try:
-        # Restrict the optional driver library to System32. Resolve by UUID so
-        # CUDA_VISIBLE_DEVICES, alternate ordering and multi-GPU hosts stay correct.
-        nvml = C.WinDLL("nvml.dll", winmode=0x800)
-        init = _function(nvml, "nvmlInit_v2", [])
-        shutdown = _function(nvml, "nvmlShutdown", [])
-        by_uuid = _function(nvml, "nvmlDeviceGetHandleByUUID", [Str, C.POINTER(Ptr)])
-        query = _function(nvml, "nvmlDeviceGetMemoryInfo", [Ptr, Ptr])
-        if init():
-            return free, total
-        try:
-            handle = Ptr()
-            uuid = str(getattr(torch.cuda.get_device_properties(device), "uuid", "")).removeprefix("GPU-")
-            if not uuid or by_uuid(("GPU-" + uuid).encode("ascii"), C.byref(handle)):
-                count = UInt()
-                get_count = _function(nvml, "nvmlDeviceGetCount_v2", [C.POINTER(UInt)])
-                by_index = _function(nvml, "nvmlDeviceGetHandleByIndex_v2", [UInt, C.POINTER(Ptr)])
-                if get_count(C.byref(count)) or count.value != 1 or by_index(0, C.byref(handle)):
-                    return free, total
-            physical = (C.c_ulonglong * 3)()  # nvmlMemory_t: total, free, used
-            if not query(handle, C.byref(physical)) and 0 <= physical[1] <= physical[0]:
-                free = min(free, physical[1])
-        finally:
-            shutdown()
+        uuid = str(getattr(torch.cuda.get_device_properties(device), "uuid", "")).removeprefix("GPU-")
+        physical = _physical_free(uuid)
+        if physical is not None:
+            free = min(free, physical)
     except (AttributeError, RuntimeError, OSError, ValueError, TypeError, C.ArgumentError):
         pass
     return free, total

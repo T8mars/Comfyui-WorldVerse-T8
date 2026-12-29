@@ -29,6 +29,10 @@ BACKENDS = ("auto", "sdpa", "cudnn", "sage", "fa2", "fa3")
 DECODERS = ("auto", "wan", "lite")
 
 
+class MemoryLimitError(RuntimeError):
+    """The current RAM or VRAM budget cannot safely accommodate a job."""
+
+
 @dataclass(frozen=True)
 class Options:
     profile: str = "auto"
@@ -119,7 +123,7 @@ def plan_for(options, size, frames, references, *, gpu_gib, ram_gib, has_lite, c
             "仅作试拍起点，实际用量随画幅和参考图数变化。"
         )
     if gpu < 5:
-        raise RuntimeError(f"当前只有 {gpu:.1f} GiB 可用显存。请先卸载其他模型或提高预算上限")
+        raise MemoryLimitError(f"当前只有 {gpu:.1f} GiB 可用显存。请先卸载其他模型或提高预算上限")
     quality = options.profile == "quality"
     saver = options.profile in SAVER_MODES
     fast = options.profile in FAST_MODES
@@ -256,7 +260,7 @@ def plan_for(options, size, frames, references, *, gpu_gib, ram_gib, has_lite, c
     if pref and resident < 40 and group > 1:
         notes.append("多层预取会增加显存保留和主存开销。显存紧张时建议每组 1 层或关闭预取。")
     if per_block * (40 - resident) + 1.5 > ram_gib:
-        raise RuntimeError(f"可用主存只有 {ram_gib:.1f} GiB，请释放内存或改用更低位宽的权重")
+        raise MemoryLimitError(f"可用主存只有 {ram_gib:.1f} GiB，请释放内存或改用更低位宽的权重")
     return Plan(
         options.profile,
         precision,

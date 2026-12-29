@@ -32,7 +32,7 @@ jobs:
           from subprocess import check_output
           names = check_output(["git", "ls-files"], encoding="utf-8").splitlines()
           assert all(Path(name).is_file() for name in names)
-          assert len([name for name in names if name.startswith("example_workflows/") and name.endswith(".json")]) == 17
+          assert len([name for name in names if name.startswith("example_workflows/") and name.endswith(".json")]) == 18
           assert {"创作指南.md", "实测报告.md"} <= set(names)
           PY
       - name: Publish worldverse-t8

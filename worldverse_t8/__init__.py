@@ -1,6 +1,6 @@
 """Local, embeddable WorldVerse-AR creative tools. Heavy modules load on demand."""
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 # Bump when the conditioning or generation recipe changes. Packaging fixes
 # must preserve cached encodings and the ability to resume an existing shot.
 INFERENCE_REVISION = "1.1.0"

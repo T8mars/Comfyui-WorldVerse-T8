@@ -471,16 +471,27 @@ class DiTBlock(nn.Module):
         from .ar_attention import gate_chunks, modulate_chunks
 
         modulation = self.modulation.to(t_mod)
-        attention_input = modulate_chunks(self.norm1(x), t_mod, modulation, ar_call.time_segments, 0, 1)
+        affine = getattr(self, "t8_affine", None)
+        segments = ar_call.time_segments
+        # A normal AR step has one time class. Keep mixed clean/noisy prefixes
+        # on the segmented path, with a separate modulation for each segment.
+        single = affine is not None and len(segments) == 1 and segments[0][:2] == (0, x.shape[1])
+        if single:
+            condition = t_mod[:, segments[0][2]] + modulation
+            shift1, scale1, gate1, shift2, scale2, gate2 = condition.chunk(6, dim=1)
+            attention_input = affine(self.norm1(x), scale1, shift1)
+        else:
+            attention_input = modulate_chunks(self.norm1(x), t_mod, modulation, segments, 0, 1)
         camera_qk_proj = getattr(self, "camera_qk_proj", None)
         delta = None
         if camera_qk_proj is not None and camera_tokens is not None:
             delta = project("geometry", camera_qk_proj, camera_tokens)
         residual = self.self_attn(attention_input, freqs, camera_qk_delta=delta, ar_call=ar_call)
-        x = gate_chunks(x, residual, t_mod, modulation, ar_call.time_segments, 2)
+        x = affine(residual, gate1, x, True) if single else gate_chunks(x, residual, t_mod, modulation, segments, 2)
         del attention_input, residual, delta
         x = x + self.cross_attn(self.norm3(x), context)
-        features = modulate_chunks(self.norm2(x), t_mod, modulation, ar_call.time_segments, 3, 4)
+        features = (affine(self.norm2(x), scale2, shift2) if single else
+                    modulate_chunks(self.norm2(x), t_mod, modulation, segments, 3, 4))
         limit = getattr(self, "t8_ffn_rows", 0)
         if limit and features.shape[1] > limit:
             residual = torch.empty_like(features)
@@ -489,7 +500,7 @@ class DiTBlock(nn.Module):
         else:
             residual = self.ffn(features)
         del features
-        return gate_chunks(x, residual, t_mod, modulation, ar_call.time_segments, 5)
+        return affine(residual, gate2, x, True) if single else gate_chunks(x, residual, t_mod, modulation, segments, 5)
 
 
 class MLP(torch.nn.Module):

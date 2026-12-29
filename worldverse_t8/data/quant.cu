@@ -127,6 +127,31 @@ extern "C" __global__ void post_fp4(uint4 *y,const float *ga,const float *gb,con
     y[i]=result;
 }
 
+// Single-pass AR modulation and residual gates. Keep the same intermediate
+// BF16 rounding boundaries as the unfused multiply followed by addition.
+__device__ __forceinline__ unsigned ar_pair(unsigned x,unsigned slope,unsigned base,int gate) {
+    unsigned pair=0;
+    #pragma unroll
+    for(int s=0;s<=16;s+=16) {
+        float a=bf_value(bf(x>>s)),b=bf_value(bf(slope>>s));
+        float c=bf_value(bf(base>>s));
+        if(!gate) b=round_bf(1.f+b);
+        pair|=unsigned(to_bf(round_bf(a*b)+c))<<s;
+    }
+    return pair;
+}
+
+extern "C" __global__ void ar_mix(const uint4 *x,const uint4 *slope,const uint4 *base,
+                                  uint4 *out,int width,int vectors,int gate) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i>=vectors) return;
+    int col=i%width;
+    uint4 ix=x[i], ib=base[gate?i:col], is=slope[col];
+    uint4 y={ar_pair(ix.x,is.x,ib.x,gate), ar_pair(ix.y,is.y,ib.y,gate),
+             ar_pair(ix.z,is.z,ib.z,gate), ar_pair(ix.w,is.w,ib.w,gate)};
+    out[i]=y;
+}
+
 // One thread per 16-channel block. Emit each E4M3 scaling factor directly
 // at the corresponding cuBLAS 128x4 tile address, and pack E2M1 in pairs.
 extern "C" __global__ void pack_fp4(const bf *x,byte *y,byte *scales,const float *global_s,int cols,int groups) {

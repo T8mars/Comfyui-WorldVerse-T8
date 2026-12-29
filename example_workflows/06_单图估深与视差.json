@@ -104,7 +104,7 @@
       "properties": {
         "Node name for S&R": "T8WVImageScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         65,
@@ -149,7 +149,7 @@
       "properties": {
         "Node name for S&R": "T8WVModel",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "auto",
@@ -221,7 +221,7 @@
       "properties": {
         "Node name for S&R": "T8WVDepth",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         3.0,
@@ -279,7 +279,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "truck_right",
@@ -357,7 +357,7 @@
       "properties": {
         "Node name for S&R": "T8WVCoverage",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         31,
@@ -429,7 +429,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "深度引导横移",
@@ -485,7 +485,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8,

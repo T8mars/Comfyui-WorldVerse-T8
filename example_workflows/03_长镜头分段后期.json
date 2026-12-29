@@ -104,7 +104,7 @@
       "properties": {
         "Node name for S&R": "T8WVImageScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         65,
@@ -149,7 +149,7 @@
       "properties": {
         "Node name for S&R": "T8WVModel",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "auto",
@@ -218,7 +218,7 @@
       "properties": {
         "Node name for S&R": "T8WVDepth",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         3.0,
@@ -275,7 +275,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "return",
@@ -359,7 +359,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "长镜头",
@@ -415,7 +415,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8,
@@ -462,7 +462,7 @@
       "properties": {
         "Node name for S&R": "T8WVFrames",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         0,

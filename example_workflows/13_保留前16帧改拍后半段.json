@@ -104,7 +104,7 @@
       "properties": {
         "Node name for S&R": "T8WVImageScene",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         65,
@@ -150,7 +150,7 @@
       "properties": {
         "Node name for S&R": "T8WVModel",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "auto",
@@ -221,7 +221,7 @@
       "properties": {
         "Node name for S&R": "T8WVDepth",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         3.0,
@@ -279,7 +279,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "truck_right",
@@ -334,7 +334,7 @@
       "properties": {
         "Node name for S&R": "T8WVTrimPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         16,
@@ -391,7 +391,7 @@
       "properties": {
         "Node name for S&R": "T8WVPath",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "pan_right",
@@ -463,7 +463,7 @@
       "properties": {
         "Node name for S&R": "T8WVJoin",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         2,
@@ -536,7 +536,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "原始横移",
@@ -617,7 +617,7 @@
       "properties": {
         "Node name for S&R": "T8WVRender",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "保留16帧后右摇",
@@ -678,7 +678,7 @@
       "properties": {
         "Node name for S&R": "T8WVCompare",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8
@@ -725,7 +725,7 @@
       "properties": {
         "Node name for S&R": "T8WVExport",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8,

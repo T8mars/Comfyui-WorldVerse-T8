@@ -83,7 +83,7 @@
       "properties": {
         "Node name for S&R": "T8WVPractice",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "工作台 · 侧移"
@@ -145,7 +145,7 @@
       "properties": {
         "Node name for S&R": "T8WVPractice",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         "工作台 · 弧绕"
@@ -197,7 +197,7 @@
       "properties": {
         "Node name for S&R": "T8WVCompare",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         8
@@ -255,7 +255,7 @@
       "properties": {
         "Node name for S&R": "T8WVEdit",
         "cnr_id": "worldverse-t8",
-        "ver": "1.1.1"
+        "ver": "1.2.0"
       },
       "widgets_values": [
         0,

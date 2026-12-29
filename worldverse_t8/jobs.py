@@ -12,7 +12,7 @@ from .camera import CameraPath, size_ok
 from .common import Cancelled, identity, new_dir, read_json, write_json, safe_child
 from .media import Clip, FrameSink
 from .models import inspect_model
-from .profiles import Options
+from .profiles import MemoryLimitError, Options
 from .scene import Scene, load_scene
 
 
@@ -256,6 +256,44 @@ class RenderBatch:
         self.clear()
 
 
+def pair_shots(template, path_b, seed_b, keep=0):
+    """Validate both takes before allocating VRAM or producing the first clip."""
+    if template.resume or template.stop_at:
+        raise ValueError("双路线连拍从完整镜头开始。已有断点请使用 AR 生成。")
+    left = replace(template, title=template.title + "_A")
+    right = replace(template, title=template.title + "_B", path=path_b, seed=seed_b)
+    left.validate()
+    right.validate()
+    if type(keep) is not int or keep < 0 or keep % 8 or keep >= min(len(left.path), len(right.path)):
+        raise ValueError("保留帧数须为 0 或 8 的正倍数，且小于两条轨迹的总帧数")
+    if keep:
+        if not left.checkpoints or left.options.profile == "motion8":
+            raise ValueError("沿用前段需要全帧生成和断点。运镜快看请把保留帧数设为 0。")
+        if left.seed != right.seed or left.path.prefix(keep).fingerprint != right.path.prefix(keep).fingerprint:
+            raise ValueError("保留前段时两条路线的种子和前段相机必须相同。独立生成请将保留帧数设为 0。")
+    if left.seed == right.seed and left.path.fingerprint == right.path.fingerprint:
+        raise ValueError("两条轨迹和种子完全相同，请改一条路线或修改 B 的种子。")
+    return left, right
+
+
+def run_pair(takes, keep, notify, check, device):
+    """One private batch for two sequential renders. Never retain GPU data between node executions."""
+    left, right = takes
+    def relay(name, offset):
+        def report(event):
+            notify(replace(event, text=f"{name} · {event.text}", fraction=0.5 * (offset + event.fraction)))
+        return report
+    with RenderBatch() as batch:
+        check()
+        a = run(left, relay("A", 0), check, device, batch=batch)
+        check()
+        if keep:
+            boundary = clip_checkpoint(left.destination, a.clip, str(keep), len(right.path))
+            right = replace(right, resume=boundary)
+        b = run(right, relay("B", 1), check, device, batch=batch)
+        return a, b
+
+
 def _attempt(shot, notify, check, device, batch, tracking, previous=None):
     check()
     notify(Event("check", "正在校验模型、参考图和相机"))
@@ -353,6 +391,10 @@ def _retry_options(shot, report):
     )
 
 
+def _out_of_memory(error):
+    return "OutOfMemory" in type(error).__name__ or "out of memory" in str(error).lower()
+
+
 def run(shot: Shot, notify=lambda event: None, check=lambda: None, device=None, *, batch=None):
     """Run in the caller. Retry a CUDA allocation failure once in a fresh result directory."""
     if not _run_lock.acquire(blocking=False):
@@ -362,7 +404,9 @@ def run(shot: Shot, notify=lambda event: None, check=lambda: None, device=None, 
         try:
             return _attempt(shot, notify, check, device, batch, tracking)
         except RuntimeError as error:
-            if "OutOfMemory" not in type(error).__name__ and "cuda out of memory" not in str(error).lower():
+            if not _out_of_memory(error):
+                raise
+            if "OutOfMemory" not in type(error).__name__ and "cuda" not in str(error).lower():
                 raise
             if "cpu" in str(error).lower() and "cuda" not in str(error).lower():
                 raise
@@ -395,10 +439,16 @@ def run(shot: Shot, notify=lambda event: None, check=lambda: None, device=None, 
         try:
             return _attempt(replace(shot, options=options), notify, check, device, None, {}, previous)
         except RuntimeError as error:
-            if "OutOfMemory" in type(error).__name__ or "cuda out of memory" in str(error).lower():
-                raise RuntimeError(
+            if _out_of_memory(error):
+                raise MemoryLimitError(
                     "逐层加载后显存仍不足，请关闭其他 GPU 任务或在高级选项中降低显存预算、调整精度。也可手动降低输出尺寸或参考数。"
                 ) from error
             raise
+    except (RuntimeError, MemoryError) as error:
+        if isinstance(error, (MemoryError, MemoryLimitError)) or _out_of_memory(error):
+            if batch is not None:
+                batch.clear()
+            notify(Event("memory_stop", "可用内存或显存不足，停止本次生成，暂缓后续镜头"))
+        raise
     finally:
         _run_lock.release()
